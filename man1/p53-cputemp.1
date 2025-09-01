@@ -1,0 +1,117 @@
+.TH P53-CPUTEMP "1" "September 2025" "p53-cputemp 0.1a" "p53-cputemp"
+.SH NAME
+p53-cputemp \- A temperature-based CPU frequency controller for  Lenovo P53 and similar
+.SH SYNOPSIS
+.SY p53-cputemp
+.OP \-dfhvs
+.OP \-t \fR[\fISET_TEMPERATURE\fR]\fI
+.OP \-i \fR[\fIINTERVAL\fR]\fI
+.OP \-l \fR[\fILOGLEVEL\fR]\fI
+.OP ... 
+.YS
+
+\fBWARNING\fR: Careless tinkering with a computer's cooling behaviour can damage it.
+Be sure to monitor temperatures careful when starting to use this program, to ensure
+that it suits your needs.
+
+
+.SH DESCRIPTION
+
+p53-cputemp adjusts the CPU frequency scaling limit according to the temperatures of
+the CPU cores, and attempts to keep the temperatures below a user-selected limit. 
+It works on Lenovo P53 and similar Thinkpad laptops, and perhaps others.
+p53-cputemp can work alongside p53-fan and, in fact, these utilities were
+designed to work together.
+
+p53-cputemp does not attempt to set the CPU frequencies directly; all it does
+is apply scaling limits according to temperature. The scaling governor will
+increase and decrease CPU frequency within the limits it has been given.
+In short, p53-cputemp should never \fIincrease\fR the CPU temperature by
+increasing scaling frequencies, only decrease it.
+
+p53-cputemp requires the hwmon subsystem and drivers for temperature monitoring, and
+the cpufreq subsystem for frequency control. These are part of most modern
+Linux kernels.
+
+p53-cputemp is opinionated: it offers almost no configuration beyond the
+temperature set point, which must be in the range 40-80 Celsius. 
+
+.SH IMPORTANT NOTE
+
+p53-cputemp cannot guarantee that the CPU temperature will never exceed the set
+limit. By default it only samples the temperature every five seconds, and
+temperature can increase considerably in that time if there is a sudden increase
+in load. The purpose of p53-cputemp is to keep CPU temperatures at a healthy average
+level over hours to days, not to mitigate load spikes. 
+
+
+.SH OPTIONS
+
+.TP
+.BI \-d,\-\-dry-run 
+Don't attempt to change the CPU frequency. This mode can be used by an unprivileged 
+user, most likely in combination with debug-level logging, to check that the
+program is working.
+
+.TP
+.BI \-f,\-\-foreground
+Run in the foreground, and log messages to standard out.
+
+.TP
+.B \-h
+Show a short help message
+
+.TP
+.BI \-i " INTERVAL"
+Interval between temperature polls in seconds (default: 5).
+
+.TP
+.BI \-l,\-\-log-level " LOGLEVEL"
+Set the log level from 0 (errors only) to 4 (very verbose). In background mode,
+log output goes to the system logger, not to standard out.
+
+.TP
+.B \-q
+Get the current status, reporting the maximum CPU core temperature, the current
+limit on the CPU scaling frequency, and the actual scaling frequency set by the
+governor.
+
+.TP
+.B \-s
+Stop an existing instance of p53-cputemp, if one is running.
+
+.TP
+.BI \-t,\-\-temp " SET_TEMPERATURE"
+Set the desired temperature limit, in the range 40-80 Celsius. The default is
+60 Celsius.
+
+.TP
+.B \-v
+Show the version and copyright information.
+
+
+.SH NOTES
+
+p53-cputemp creates a lock file \fI/tmp/p53-cputemp.lck\fR, to assist in preventing
+multiple instances being started accidentally. The lock file should be deleted
+automatically when p53-cputemp shuts down.
+
+In almost all installations, p53-cputemp will need to run as root, other than
+to query the status.  However, it has a 'dry-run' mode that an unprivileged
+user can use for testing. In this mode, enabling debug logging allows
+p53-cputemp to report its temperature readings, and display the changes it
+would make to the CPU frequency. 
+
+p53-cputemp assumes that all CPU cores have the same maximum and minimum scaling
+limits. It also assumes that load is distributed more-or-less evenly between the
+cores. It will do no harm if that is not the case but, since p53-cputemp limits
+the frequencies of all cores on the basis of the hottest one, it might limit
+a cooler core unnecessarily. Of course, if some cores are hot and some cool, most
+likely the cooler cores are lightly loaded anyway. 
+
+When p53-cputemp shuts down, it limits all the CPU cores to the minimum
+supported scaling frequency.  This is the safe approach: if the process is
+terminated unexpectedly, it should request cool running. However, if p53-temp
+is forcibly killed, or it crashes, it will not be able to make this change.
+
+
