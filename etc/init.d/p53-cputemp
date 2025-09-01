@@ -1,0 +1,48 @@
+#! /bin/sh
+### BEGIN INIT INFO
+# Provides:          p53-cputemp
+# Required-Start:    $remote_fs
+# Required-Stop:     $remote_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: p53-cputemp initscript
+# Description:       starts p53-cputemp
+### END INIT INFO
+
+LOG_LEVEL=1 ## Errors and warnings
+SET_TEMP=65
+
+do_start()
+{
+  
+  /sbin/p53-cputemp --log-level $LOG_LEVEL --temp $SET_TEMP
+}
+
+do_stop()
+{
+  /sbin/p53-cputemp --stop
+}
+
+case "$1" in
+  start)
+	do_start
+	;;
+  stop)
+	do_stop
+	;;
+  status)
+        if [ -f /tmp/p53-cputemp.lck ] ; then
+          echo "Running"
+          exit 0
+        else
+          echo "Stopped"
+          exit 1
+        fi
+	;;
+  *)
+	echo "Usage: $SCRIPTNAME {start|stop|status}" >&2
+	exit 3
+	;;
+esac
+
+:
